@@ -45,6 +45,7 @@ Contributors often clone only `mindie-agent` first and ask an AI agent to implem
 
 Read only the reference triggered by your current task:
 
+- **Ascend KV Pooling（“帮我拉一个池化” / Memcache / A3 standalone / A5 UB·UBoE / PD＋SSD 三级池化）** → [`.agents/skills/vllm-ascend-kv-pooling/SKILL.md`](.agents/skills/vllm-ascend-kv-pooling/SKILL.md)：复用现有容器与启动脚本，启动 Meta/standalone/vLLM 并用 AISBench 验证外部前缀命中与分层命中归属
 - **Historical Postmortems & Guardrails (`P1–P8`)** → [`docs/historical-issues-and-guardrails.md`](docs/historical-issues-and-guardrails.md)
 - **Architecture & Domain Boundaries** → [`docs/architecture.md`](docs/architecture.md)
 - **Engineering Principles, Testing & Resource Budgets** → [`docs/design-principles.md`](docs/design-principles.md), [`docs/testing-architecture.md`](docs/testing-architecture.md) & [`docs/execution-resource-budget-design.md`](docs/execution-resource-budget-design.md)
