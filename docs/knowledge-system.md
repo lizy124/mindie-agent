@@ -4,7 +4,7 @@
 
 MindIE Agent 将可复用的昇腾研发经验组织为带适用条件、代码来源和版本号的结构化知识条目（Knowledge Units），同时支持在本地保留脱敏后的排障会话记录供溯源查阅。当前版本重点覆盖 **`vLLM-Ascend`、`xLLM`、`MindIE-SD` 三大昇腾主力推理/生成框架与昇腾算子**核心领域，并配套提供推理核心机制、分布式通信、可观测性、算子兼容性与 Agent 工程知识库，服务于**新模型适配（0-day Bring-up）、模型与算子性能调优、运行时故障排查**三类场景。
 
-检索引擎与经验提炼运行时由 [`knowledge`](https://github.com/mindie-agent/knowledge) 维护；领域知识分别存放在 [`knowledge-vllm-ascend`](https://github.com/mindie-agent/knowledge-vllm-ascend)、[`knowledge-xllm`](https://github.com/mindie-agent/knowledge-xllm)、[`knowledge-mindie-sd`](https://github.com/mindie-agent/knowledge-mindie-sd)、[`knowledge-operators`](https://github.com/mindie-agent/knowledge-operators) 等内容仓库中。整体组件分工见[系统架构](architecture.md)，会话与授权管理见[宿主边界与任务生命周期](harness-boundary-and-lifecycle.md)，上下文预算与探索机制的扩展设计见[上下文分层、经验演化与开放探索设计](knowledge-context-and-exploration.md)。
+纯知识检索引擎与经验提炼运行时由 [`knowledge`](https://github.com/mindie-agent/knowledge) 维护，跨宿主共享的单状态源 `ExperimentLedger` RSI 探索闭环沉入 [`harness`](https://github.com/mindie-agent/harness)（`mindie_harness.rsi`）；领域知识分别存放在 [`knowledge-vllm-ascend`](https://github.com/mindie-agent/knowledge-vllm-ascend)、[`knowledge-xllm`](https://github.com/mindie-agent/knowledge-xllm)、[`knowledge-mindie-sd`](https://github.com/mindie-agent/knowledge-mindie-sd)、[`knowledge-operators`](https://github.com/mindie-agent/knowledge-operators) 等内容仓库中。整体组件分工见[系统架构](architecture.md)，会话与授权管理见[宿主边界与任务生命周期](harness-boundary-and-lifecycle.md)，早期设计推演归档见[历史归档：上下文分层、经验演化与开放探索设计](archive/knowledge-context-and-exploration.md)。
 
 知识检索遵循**按需信息缺口决策（Information-Gap Retrieval）**：当本地代码、调用栈与验证命令已经足以直接推进修复时，无需强制发起知识查询；当任务存在跨模块排障、硬件规范或架构选型缺口时，再按需调用 `knowledge_query` 检索候选，并仅对选中的高价值条目调用 `knowledge_read_ref` 精确展开，避免无关上下文挤占推理窗口（详见 [2026-10-29 按需知识检索验收记录](audits/2026-10-29-knowledge-p0.md)）。
 
@@ -47,12 +47,7 @@ MindIE Agent 将可复用的昇腾研发经验组织为带适用条件、代码�
 - **完整继承图校验**：父条目必须存在，缺失依赖或出现循环继承时立即报错；
 - **前置规则无损注入**：继承关系以稳定拓扑顺序保存，检索时每个父条目**独立核对自身的适用条件**后，将完整正文注入结果的 `inherited_rules` 字段，绝不返回被截断的半条规则。
 
-`inherits_from` 只声明执行本单元必需的前提，不表示主题归类或一般参考关系。
-通用的主机侧解析、时间区间统计和通信日志排障规程，应依赖相应的软件与数据语义，
-不因同属昇腾领域而继承特定 SoC 的对齐规则或某次采集的机器拓扑。涉及 UB/L1
-对齐、设备计数器或特定互联行为的规则仍须满足其实际硬件条件。若一个规程同时包含
-通用步骤和设备专用步骤，应拆分适用范围；不能由运行时按 `L2/L3` 层级忽略父条件，
-也不能由调用方补造 `soc` / `npu_model` 来获得正文。
+`inherits_from` 仅用于声明执行当前条目所必需的前置约束，不表示主题归类或泛泛的延伸阅读。例如，通用的主机侧日志解析、时间区间核算与通信排障规程只应依赖对应的软件契约与数据口径，不应仅仅因为同属昇腾领域就强行继承特定 SoC 的片上对齐规则或某次实测的机器拓扑；反之，涉及 UB/L1 对齐、硬件 PMU 计数器或特定互联拓扑的条目则必须保留其真实的硬件适用条件。若某份规程同时包含通用步骤与特定芯片专属步骤，应按适用范围拆分为独立条目——既不允许检索引擎因为子条目属于 `L2/L3` 就跳过父条目的硬件条件校验，也不允许调用方为了拿到规则正文而凭空捏造 `soc` 或 `npu_model` 参数。
 
 ### 3.2 适用条件匹配与基础约束自动挂载（`foundation_baseline`）
 
@@ -104,7 +99,9 @@ flowchart LR
 
 ### 4.1 触发时机与输入脱敏
 
-`knowledge_distill(inputs, task_state, domain=...)` 仅在任务达到已验证里程碑（`verified_milestone`）或全部完成（`completed`）时触发。调用方传入经筛选的实验记录、运行清单、脱敏会话记录或源码引用（每项标明 `kind`、`outcome`、`source_locator` 与复现次数）。`prepare_request` 先执行确定性隐私脱敏与 Gitleaks 扫描，对尚未跑完（`in_flight`）或空输入直接返回 `noop`。
+`knowledge_distill(inputs, task_state, domain=...)` 在所选证据包含可提炼发现时调用；`task_state` 描述更广的任务状态（`in_flight`、`verified_milestone` 或 `completed`），当存在实质且已验证的里程碑时也可保持为 `in_flight`。当调用方尚未持有会话租约时，知识路由先检查 `Admission.inspect(session_id)`：仅在状态为 `missing` 且已保存的同意书与 `project_roots` 放行当前 `cwd` 时按需自动签发租约；若会话已被用户撤销（`status == "inactive"`）或超出授权目录，则直接返回 `knowledge_authorization_required` 且绝不复活已撤销会话。每个 `inputs` 项必须提供 `kind`（如 `experiment`、`commit`、`diagnosis`、`hardware_doc`）、`outcome`（`verified`、`refuted`、`observed`）、`source_locator`、`content` 与 `evidence_refs`，可选 `repetitions`（整数且 ≥ 1）；历史恢复案例存档见 [历史归档：Windows 知识调用与恢复](archive/knowledge-invocation-recovery.md)。`prepare_request` 先执行确定性隐私脱敏与 Gitleaks 扫描。
+
+因此，`task_state="in_flight"` 并不无条件返回 `noop`：未完成任务中**有实质证据且已验证的里程碑**仍可被准入；空输入、未验证或琐碎输入才可能产生 `noop`。`Stop` 事件本身不代表任务完成。不要把“任务尚未结束”当成拒绝提炼的唯一理由，也不要把 `noop` 当作已经发布知识变更。
 
 ### 4.2 证据强度校验与本地准入
 
@@ -117,8 +114,8 @@ flowchart LR
 ## 5. 独立探索模式（`mode="explore"`）与四步消融验证
 
 当常规排障/调优工作流（`L3`）连续多次未能达成性能目标，而实测耗时距离硬件 Roofline 理论下界仍有明显优化空间时，系统支持切换至**独立探索模式**：
-- 去偏置上下文构建集中在 [`mindie_knowledge.graded.explore`](https://github.com/mindie-agent/knowledge)（通过 `knowledge_query(..., mode="explore")` 暴露给各端插件）；
-- 候选方案调度、多输入泛化校验与留一法消融验证位于 [`mindie_bench.runner.rsi_explorer`](https://github.com/mindie-agent/mindie-bench) 与 [`mindie_bench.runner.rsi_campaign`](https://github.com/mindie-agent/mindie-bench)。
+- 去偏置知识检索集中在纯知识组件 [`mindie_knowledge.graded.explore`](https://github.com/mindie-agent/knowledge)（通过 `knowledge_query(..., mode="explore")` 暴露）；
+- 单状态源 `ExperimentLedger`、停滞检测、多父正交融合（`rsi_crossover`）与探索状态机已统一收敛至共享宿主底座 [`mindie_harness.rsi`](https://github.com/mindie-agent/harness)（`experiment_ledger.py`、`rsi_loop.py`、`rsi_explore.py`、`rsi_crossover.py`），评测运行器 [`mindie-bench`](https://github.com/mindie-agent/mindie-bench) 直接消费该能力执行端到端门禁实验。
 
 ### 5.1 常规调优停滞检测
 
@@ -146,16 +143,21 @@ flowchart LR
 每个候选优化方案依次通过四步验证（`evaluate_rsi_candidate_gates` / `run_rsi_gate_campaign`）：
 1. **编译与多输入泛化校验（Gate 1）**：不仅检查目标 Case 的编译与数值精度，还会用一组未在调优提示中暴露的泛化输入 Shape 与数值分布进行测试（`evaluate_hidden_input_generalization`）。任何泛化输入出现精度回退（`opt_regression`）或运行错误即判定不通过，防止针对单一 Shape 硬编码过拟合。
 2. **测量有效性守卫（Gate 2）**：检查流同步、Warmup 预热、有效计时样本数以及额外 Workspace 显存开销是否在合理范围内。
-3. **留一法消融实验（Gate 3，Leave-One-Out Ablation）**：当候选方案组合了多项代码改动时，通过 `verify_sequential_ablation` 逐项验证每个改动因子的独立贡献；若剔除某项改动后未经独立组合复验确认，默认保留原组合（`RETAIN`），避免误删相互配合的优化项。
+3. **留一法消融实验（Gate 3，Leave-One-Out Ablation）与多父正交融合（Crossover DAG）**：当候选方案组合了多项代码改动或多父分支时，必须提供可验证的消融证据（多父候选即使未显式声明 `factors` 亦默认保持 `ablation_pending` / `inconclusive`，严禁绕过 Gate 3）。单支多因子改动通过 `verify_sequential_ablation` 逐项验证独立贡献；实验台账（`ExperimentRecord`）同时支持多父 DAG 谱系（`parent_exp_ids`、`bottleneck_lane` 与 `anchor_baseline_exp_id`）：当同一 `conditions` 与锚点基线 `Bk` 下存在祖先谱系有效、因子集不相交且瓶颈通道正交的多条 `supported` / `subtarget_valid` 分支（例如两条独立 `1.03x` 观察）时，`rsi_loop.next_step` 自动推荐正交融合候选（`crossover_candidates`）。评估 `N` 父融合候选时，`derive_crossover_ablation_receipt` 仅在以下条件同时满足时复用台账生成 Gate 3 回执：（a）全部父节点与全部 `(N - 1)` 留一对照子集（双父时为单父 `A` 与 `B`，多父时为已验证 `(N - 1)` 子集，并在提交时快照绑定各父分支当时的 `source_digest`，任何源码改写覆盖均使旧对照失效；声明 `factors` 时预筛选并校验全部 `cand_facs - {f}` 覆盖）均在同一 `conditions` 与共享基线 `Bk` 谱系上验证通过；（b）融合方案相对最强有效留一对照满足乘性净增益 `effective_vs_bk / best_control > 1 + noise_margin`。当候选在单父或 `(N - 1)` 子集基线上做增量实测且当次实测比落入噪声带 `[1 - noise_margin, 1 + noise_margin]` 时，Gate 4 保留其为 `speedup_within_noise`（`inconclusive`）以允许重测；而当融合方案相对共享基线 `Bk` 虽超过 `1 + noise_margin`，但相对台账中已验证保留的 `(N - 1)` 留一对照无超噪声净增益（`<= 1 + noise_margin`）时，Gate 3 按留一法简约性原则（Parsimony）仅裁掉冗余的 `N` 父组合（`candidate_for_sequential_pruning` -> `ablation_not_retained` / `refuted`），已验证的 `(N - 1)` 父分支自身仍在台账中完好保留。台账累积加速比始终严格锚定单一实测 `baseline_exp_id` / `baseline_source_digest` 链，绝不将兄弟分支加速比直接相乘记账。
 4. **目标加速比与条件化归档（Gate 4）**：检查实测加速比是否达到目标阈值（默认 `1.05x`）；对于真实有效但未达目标阈值的小幅收益（例如 `1.03x`），作为带前提条件的有效观察归档保留，不误判为错误方向。
 
 每次实验结束后，`append_ledger_and_render_progress` 会将结果追加写入 `experiment-ledger.jsonl`，并更新 `PROGRESS.md`（清晰列出当前最优方案 `Best Supported Candidate`、待验证假设 `Active Hypotheses`、已排除方向 `Refuted Directions` 与待完成实验 `Experiments To Complete`），方便长程任务随时断点续跑。
 
-## 6. 领域隔离、隐私红线与社区贡献
+## 6. 三层隐私与经验模型、隐私红线与社区贡献
 
-- **显式领域路由**：各知识领域绑定独立的本地存储与配置；注册新领域不会自动开启会话采集或跨领域复制授权。
+- **三层隐私与经验模型（`contribute` / `local-only` / `read-only`/`disabled`）**：`mindie-consent.json` 中的 `choice` 决定两条彼此独立的许可——`allows_capture()` 在 `contribute` 与 `local-only` 下、且严格位于已授权 `project_roots` 内为真；`allows_publication()` 仅在 `contribute` 下为真。`read-only`（兼容历史 `disabled`）关闭采集与外发，只保留只读检索与本地工具能力。因此 `Stop` 采集在 `local-only` 下照常运行，而任何外发发布只可能发生在 `contribute`。
+- **不可回填的 `origin_tier="local-only"` 溯源保护**：在 `local-only` 下产生的任务材料与蒸馏单元都会携带 `origin_tier="local-only"`，并在合并、再蒸馏时被继承；即使用户之后切换为 `contribute`，此前的私有项目经验也绝不会出现在任何出站 PR 中。
+- **凭据洁净的匿名 HTTPS `knowledge_sync`**：公开语料 Git 同步以 `GIT_TERMINAL_PROMPT=0` 与 `-c credential.helper= -c core.askPass= -c http.extraHeader=` 启动，同时保留企业 `HTTPS_PROXY` 与自定义 CA 证书；缺失或过期的 `gh`、凭据助手绝不会阻塞同步。
+- **首边界密码脱敏**：`remote_auth` / `remote.auth` 的敏感字段、任意长度的 `password` / `passphrase` 键（含转义 JSON 形态）与自然语言密码短语，都会在写入 SQLite / WAL / blocks 之前被确定性清洗，绝不进入知识库或蒸馏输入。
+- **九域内容寻址引擎预置与首轮只读开箱就绪（`ensure_knowledge_binding`）**：`mindie_harness.runtime.knowledge_binding.ensure_knowledge_binding` 通过 `mindie_knowledge.loop.domain_catalog.prepare(...)` 为全部 **9 个公开领域语料库**开箱生成内容寻址配置 `<config_home>/engines/<host>/<20hex>/<domain>.engine.json` 与独立次级域权限目录，彻底消除原地覆写活动引擎文件引发的 `.retired` 竞态，并在代际切换时通过 `domain_catalog.retire_changed(..., include_default=True)` 统一退役变更的默认域与次级域服务属主、自愈失效历史路径；注册新领域不会自动开启会话采集或跨领域复制授权。当本机尚未安装 `gitleaks` 脱敏器（或处于无宿主 Transcript 解析器的独立安装/自检阶段，回退至 `noop_transcript_adapter.py` 与确定性缓存路径 `<data_home>/cache/gitleaks/8.30.1/...`）时，自动设置 `capture_mode="disabled"`，使公开 `knowledge_*` 只读调用在第 1 轮对话即可开箱直通且零 `admission.sqlite3` 副作用，待宿主 `plugin_root` 与 `gitleaks` 就绪后再无感升级为 `public-transcript`。
+- **按需受权租约与永久撤销保护（`run_stop_capture` & `knowledge_distill`）**：公开检索无需会话租约；后台 `run_stop_capture`（在未开启共享或超出 `project_roots` 时 `< 100ms` 零 SQLite 直接返回）与 `knowledge_distill` 均先核查 `Admission.inspect(session_id)`，仅当状态为 `missing` 且持久化同意书与 `project_roots` 放行 `cwd` 时按需签发租约；一旦会话被用户显式撤销（`status == "inactive"`），永久保持 `revoked` 绝不复活。
 - **双层隐私脱敏**：所有任务记录切片、经验提炼输入与公开知识条目在落盘或外发前，均经过确定性隐私规则与 Gitleaks 扫描，确保内网 IP、本机路径、容器凭据与敏感命令参数零泄漏。
-- **可控社区投递**：知识库正文以 Git 仓库中的 Markdown 文件为唯一权威来源，本地检索索引可随时从 Markdown 重建。仅当用户显式开启社区贡献开关时，发布器才会通过 `gh` 向目标知识库提交 PR。
+- **可控社区投递**：知识库正文以 Git 仓库中的 Markdown 文件为唯一权威来源，本地检索索引可随时从 Markdown 重建。仅当 `choice == "contribute"` 时，发布器才会通过 `gh` 向目标知识库提交 PR；`local-only` 与 `read-only` 永不外发。
 
 ## 7. 典型场景闭环示例
 

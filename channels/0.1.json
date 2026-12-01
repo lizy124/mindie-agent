@@ -3,16 +3,16 @@
   "schema_version": "mindie-release-channel/1",
   "track": "0.1",
   "milestone_version": "0.1.0",
-  "current_patch_version": "0.1.12",
-  "release_notes": "docs/releases/0.1.12.md",
-  "release_notes_en": "docs/releases/0.1.12.en.md",
+  "current_patch_version": "0.1.18",
+  "release_notes": "docs/releases/0.1.18.md",
+  "release_notes_en": "docs/releases/0.1.18.en.md",
   "independent_update_allowed": true,
   "update_policy": {
     "independent_update_allowed": true,
     "require_plugin_republish_on_component_patch": false,
     "implementation_status": {
-      "verified_mechanism": "channels/0.1.json records the product-verified 15-repository + 9-corpus combination for release pipeline gating and audit provenance; clients do not download channels/0.1.json to select updates. Host plugins select compatible plugin Releases via harness-compatibility.json, and discover formal GitHub Releases across the 9 runtime/evaluation components directly from each official repository using monotonic max(installed, baseline, latest) selection without downgrades, dereferenced tag SHA + pyproject.toml + benchmark-results.json (release_gate) verification, side-by-side uv override runtime builds from exact Git SHAs, model-free API probes, and idle cutover while preserving native host payloads and without activating knowledge or capture (Codex/CC reuse a cancellable 300s check inside the MCP server process; Kimi runs a 300s launchd/schtasks job switching current.json; DSH runs a host-scoped idle timer mounting ./host3.mjs + remote-dev from the canonical adapter binding in config.json, with current.json only as a legacy seed fallback; Antigravity mounts plugins/mindie-agent with stdio MCP servers mindie-remote-dev and mindie-tools plus private knowledge_cli.py; Tencent WorkBuddy mounts plugins/mindie-agent as both a WorkBuddy Connector and a CodeBuddy native plugin).",
-      "known_boundaries": "The 0.1.12 channel pins verified releases across the 9 shared runtime/evaluation components (knowledge 0.13.14, remote-dev 0.11.6, profiler 0.5.6, sim 0.9.4, coordinator 0.7.5, npu-top 0.3.1, diagnostics 0.5.8, debugger 0.1.0, mindie-bench 0.4.6), 6 native host plugins (Codex 0.1.21, Claude Code 0.1.17, Kimi 0.1.17, DSH 0.1.16, Google Antigravity 0.1.8, Tencent WorkBuddy 0.1.8), and 9 public domain corpora. All six host plugins expose the remote NPU and deterministic component/debugging tools (diagnostics_status, diagnostics_bundle, debugger, coordinator, profiler, sim, npu_top) alongside session-gated knowledge retrieval and unified single-state RSI loop/ledger (rsi_loop / experiment_ledger) and reuse shared user-private SSH authentication from remote-dev. Independent runtime component updates discover newer formal GitHub Releases directly from each official repository; already-loaded tool definitions in running host processes take effect on natural host reload or a fresh session. Installed-state automatic update acceptance is recorded in docs/releases/0.1.4/automatic-update-acceptance.json, cross-platform SSH authentication acceptance in docs/releases/0.1.2/ssh-auth-acceptance.json, and historical 0.1.0 benchmark re-evaluation under hardened behavioral oracles in docs/audits/2026-10-23-mindie-bench-integrity.md. See docs/release-compatibility-and-update.md for full update and reload boundaries."
+      "verified_mechanism": "channels/0.1.json records the product-verified 17-repository + 9-corpus combination for release pipeline gating, prebuilt wheelhouse assembly (mindie-wheels-bundle.tar.gz + release-channel.json), and audit provenance. Host plugins (each <= 1,500 production LOC) delegate runtime bootstrap, zero-Git prebuilt wheelhouse auto-updates (SHA256SUMS-verified --override install with 1h -> 6h non-reportable backoff), Active + Rollback .inuse-leased idle cutover, and zero-binding MCP routing to mindie-harness across all 7 native host plugins (Codex, Claude Code, Kimi, DSH, Google Antigravity, Tencent WorkBuddy, and OpenCode), while preserving independent GitHub Release floor discovery and user consent settings.",
+      "known_boundaries": "The 0.1.18 channel pins verified releases across the 10 shared substrate/runtime/evaluation components (harness 0.1.8, knowledge 0.13.25, remote-dev 0.11.15, profiler 0.5.17, sim 0.9.19, coordinator 0.7.14, npu-top 0.3.5, diagnostics 0.5.17, debugger 0.1.4, mindie-bench 0.4.24), 7 native host plugins (Codex 0.1.40, Claude Code 0.1.32, Kimi 0.1.33, DSH 0.1.28, Google Antigravity 0.1.22, Tencent WorkBuddy 0.1.20, OpenCode 0.1.12), and 9 public domain corpora. All seven host plugins delegate MCP surface assembly (ManagedMCPAdapter), 9-domain knowledge binding, byte-0 stdout-clean seed bootstrap, and pre-cutover selftest --mode candidate qualification to mindie-harness, running silently by default while enabled over zero-pre-call-binding MCP (P2.7 / P2.8), with 3-tier gh-decoupled privacy (contribute / local-only / read-only), non-blocking task continuity SKILL.md rules, install guides isolated under docs/install/, and Stop capture strictly scoped to saved consent and authorized project_roots. See docs/release-compatibility-and-update.md for full update and reload boundaries."
     }
   },
   "corpora": {
@@ -23,13 +23,13 @@
     },
     "knowledge-operators": {
       "repository": "mindie-agent/knowledge-operators",
-      "commit": "0d2aa4b5387cf3f8d5c46a0703b43dd0adda9c4c",
-      "units": 103
+      "commit": "57c823f665e3e256edad90375ba8a2c2f9470b38",
+      "units": 105
     },
     "knowledge-vllm-ascend": {
       "repository": "mindie-agent/knowledge-vllm-ascend",
-      "commit": "911ed567a1011e6ee6578f008c522bde4ac55b4e",
-      "units": 97
+      "commit": "9a614ccda3a82ab863be72edec92ada219af5112",
+      "units": 101
     },
     "knowledge-xllm": {
       "repository": "mindie-agent/knowledge-xllm",
@@ -43,13 +43,13 @@
     },
     "knowledge-infer-distributed": {
       "repository": "mindie-agent/knowledge-infer-distributed",
-      "commit": "817d48cbf5dae80d607292d486cc07b30c405aa6",
-      "units": 39
+      "commit": "8dd9691454e5eca094c60350080a06fb89ae34db",
+      "units": 40
     },
     "knowledge-infer-observability": {
       "repository": "mindie-agent/knowledge-infer-observability",
-      "commit": "4b3dd86b365c9e588a1eb47df7dcc6437fdf8a89",
-      "units": 39
+      "commit": "9288cbb1266835ac515cbe6dd0f0cd040dada30b",
+      "units": 41
     },
     "knowledge-infer-ops-compat": {
       "repository": "mindie-agent/knowledge-infer-ops-compat",
@@ -63,16 +63,28 @@
     }
   },
   "components": {
+    "harness": {
+      "name": "harness",
+      "role": "shared_component",
+      "repository": "mindie-agent/harness",
+      "package": "mindie-harness",
+      "version": "0.1.8",
+      "tag": "v0.1.8",
+      "commit": "99962f4138f1402024a6d7b4b2596baaa36a4b00",
+      "revision": "99962f4138f1402024a6d7b4b2596baaa36a4b00",
+      "runner_revision": "36762bfb122bb79bc95df2fae0cdb3886ee3b0b3",
+      "independent_update_allowed": true
+    },
     "diagnostics": {
       "name": "diagnostics",
       "role": "shared_component",
       "repository": "mindie-agent/diagnostics",
       "package": "mindie-diagnostics",
-      "version": "0.5.8",
-      "tag": "v0.5.8",
-      "commit": "40ce12019354c26ef9006c0d4abc6ffade96afbd",
-      "revision": "40ce12019354c26ef9006c0d4abc6ffade96afbd",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.5.17",
+      "tag": "v0.5.17",
+      "commit": "7464cbb4381e9dc996871d192eb3f05f61dfdb28",
+      "revision": "7464cbb4381e9dc996871d192eb3f05f61dfdb28",
+      "runner_revision": "fd47db14bf53b94b5edfa07ac6b60e120d1b129c",
       "independent_update_allowed": true
     },
     "debugger": {
@@ -80,11 +92,11 @@
       "role": "shared_component",
       "repository": "mindie-agent/debugger",
       "package": "mindie-debugger",
-      "version": "0.1.0",
-      "tag": "v0.1.0",
-      "commit": "e9406b2b178335190d5cb59dff4d6985894497ba",
-      "revision": "e9406b2b178335190d5cb59dff4d6985894497ba",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.1.4",
+      "tag": "v0.1.4",
+      "commit": "e15c2ed38d8f928db67c5bb1a94269f62207227c",
+      "revision": "e15c2ed38d8f928db67c5bb1a94269f62207227c",
+      "runner_revision": "9872e06d4077fb2b5ffe8dee44562eda3a2190ba",
       "independent_update_allowed": true
     },
     "profiler": {
@@ -92,11 +104,11 @@
       "role": "shared_component",
       "repository": "mindie-agent/profiler",
       "package": "mindie-profiler",
-      "version": "0.5.6",
-      "tag": "v0.5.6",
-      "commit": "79d97e75bff7351b0472b93c03b072c1cf47f5e7",
-      "revision": "79d97e75bff7351b0472b93c03b072c1cf47f5e7",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.5.17",
+      "tag": "v0.5.17",
+      "commit": "9eee1bd04d98250c825e65f6084a33a9d40e9c56",
+      "revision": "9eee1bd04d98250c825e65f6084a33a9d40e9c56",
+      "runner_revision": "1e4876956d34be36e538df65b135027b468e1beb",
       "independent_update_allowed": true
     },
     "sim": {
@@ -104,11 +116,11 @@
       "role": "shared_component",
       "repository": "mindie-agent/sim",
       "package": "mindie-sim",
-      "version": "0.9.4",
-      "tag": "v0.9.4",
-      "commit": "6f1d5a871a7b1ef20ff7a8cab33aaf4637fb3f66",
-      "revision": "6f1d5a871a7b1ef20ff7a8cab33aaf4637fb3f66",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.9.19",
+      "tag": "v0.9.19",
+      "commit": "68c8b792afb2517b60039cc28b14b1154a1a7f9f",
+      "revision": "68c8b792afb2517b60039cc28b14b1154a1a7f9f",
+      "runner_revision": "1e4876956d34be36e538df65b135027b468e1beb",
       "independent_update_allowed": true
     },
     "npu-top": {
@@ -116,11 +128,11 @@
       "role": "shared_component",
       "repository": "mindie-agent/npu-top",
       "package": "npu-top",
-      "version": "0.3.1",
-      "tag": "v0.3.1",
-      "commit": "8f0cb3ec66393812e90e118cd73704070c6027a2",
-      "revision": "8f0cb3ec66393812e90e118cd73704070c6027a2",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.3.5",
+      "tag": "v0.3.5",
+      "commit": "72654fe6047df6ccc67746c242b3ce18bcabc945",
+      "revision": "72654fe6047df6ccc67746c242b3ce18bcabc945",
+      "runner_revision": "9872e06d4077fb2b5ffe8dee44562eda3a2190ba",
       "independent_update_allowed": true
     },
     "remote-dev": {
@@ -128,11 +140,11 @@
       "role": "shared_component",
       "repository": "mindie-agent/remote-dev",
       "package": "remote-dev",
-      "version": "0.11.6",
-      "tag": "v0.11.6",
-      "commit": "991ef7863b2b208f94f54a29db4ac5be50884ea3",
-      "revision": "991ef7863b2b208f94f54a29db4ac5be50884ea3",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.11.15",
+      "tag": "v0.11.15",
+      "commit": "784fc2ca1db172f683889a6d47543c37141b3278",
+      "revision": "784fc2ca1db172f683889a6d47543c37141b3278",
+      "runner_revision": "1e4876956d34be36e538df65b135027b468e1beb",
       "independent_update_allowed": true
     },
     "knowledge": {
@@ -140,11 +152,11 @@
       "role": "shared_component",
       "repository": "mindie-agent/knowledge",
       "package": "mindie-knowledge",
-      "version": "0.13.14",
-      "tag": "v0.13.14",
-      "commit": "ac4a89e993c89deba5a4a629e1cd89d61e57c843",
-      "revision": "ac4a89e993c89deba5a4a629e1cd89d61e57c843",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.13.25",
+      "tag": "v0.13.25",
+      "commit": "9befde292ea0e6c79e9e5f475c266cbcf845d59a",
+      "revision": "9befde292ea0e6c79e9e5f475c266cbcf845d59a",
+      "runner_revision": "1e4876956d34be36e538df65b135027b468e1beb",
       "independent_update_allowed": true
     },
     "coordinator": {
@@ -152,11 +164,11 @@
       "role": "shared_component",
       "repository": "mindie-agent/coordinator",
       "package": "mindie-coordinator",
-      "version": "0.7.5",
-      "tag": "v0.7.5",
-      "commit": "819b0deb7bea994d4dff9c009200a48dd9300cc4",
-      "revision": "819b0deb7bea994d4dff9c009200a48dd9300cc4",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.7.14",
+      "tag": "v0.7.14",
+      "commit": "79df7c373bf35fda2a94907d1f3beb51c6462357",
+      "revision": "79df7c373bf35fda2a94907d1f3beb51c6462357",
+      "runner_revision": "1e4876956d34be36e538df65b135027b468e1beb",
       "independent_update_allowed": true
     },
     "mindie-agent-codex": {
@@ -164,11 +176,11 @@
       "role": "harness_plugin",
       "repository": "mindie-agent/mindie-agent-codex",
       "package": "mindie-agent-codex",
-      "version": "0.1.21",
-      "tag": "v0.1.21",
-      "commit": "b77035bdd3ca1de0d7ac41c6a5d654205a3136bd",
-      "revision": "b77035bdd3ca1de0d7ac41c6a5d654205a3136bd",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.1.40",
+      "tag": "v0.1.40",
+      "commit": "1b6c727f79a7abffc409f40ef61c6cbf68fb1267",
+      "revision": "1b6c727f79a7abffc409f40ef61c6cbf68fb1267",
+      "runner_revision": "243b1732702ec7210f0f174203549ff630ce144f",
       "independent_update_allowed": true
     },
     "mindie-agent-cc": {
@@ -176,11 +188,11 @@
       "role": "harness_plugin",
       "repository": "mindie-agent/mindie-agent-cc",
       "package": "mindie-agent-cc",
-      "version": "0.1.17",
-      "tag": "v0.1.17",
-      "commit": "dc2ab3558fee8b22cdc111d8bdebec1472619f9a",
-      "revision": "dc2ab3558fee8b22cdc111d8bdebec1472619f9a",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.1.32",
+      "tag": "v0.1.32",
+      "commit": "92ca81a0c74838bfa16a855b04907fbb768a9b5e",
+      "revision": "92ca81a0c74838bfa16a855b04907fbb768a9b5e",
+      "runner_revision": "239ceada3a1f8721bc9acc97e962ce55653bb062",
       "independent_update_allowed": true
     },
     "mindie-agent-kimi": {
@@ -188,11 +200,11 @@
       "role": "harness_plugin",
       "repository": "mindie-agent/mindie-agent-kimi",
       "package": "mindie-agent-kimi",
-      "version": "0.1.17",
-      "tag": "v0.1.17",
-      "commit": "ce0589d8a6a07cca66a23677b2cd77bb8ee8cb50",
-      "revision": "ce0589d8a6a07cca66a23677b2cd77bb8ee8cb50",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.1.33",
+      "tag": "v0.1.33",
+      "commit": "4332b734ae3acc3a71ec1a8c1d824c0852709355",
+      "revision": "4332b734ae3acc3a71ec1a8c1d824c0852709355",
+      "runner_revision": "d82c184a768bebf4de219ffadf93ed620e68e9e0",
       "independent_update_allowed": true
     },
     "mindie-agent-dsh": {
@@ -200,11 +212,11 @@
       "role": "harness_plugin",
       "repository": "mindie-agent/mindie-agent-dsh",
       "package": "mindie-agent-dsh",
-      "version": "0.1.16",
-      "tag": "v0.1.16",
-      "commit": "bf02b5938623a00461e2db0c8119b3a95a4be937",
-      "revision": "bf02b5938623a00461e2db0c8119b3a95a4be937",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.1.28",
+      "tag": "v0.1.28",
+      "commit": "0e7b8bc96496d308ee8fbcc25f2b8aa54f89d083",
+      "revision": "0e7b8bc96496d308ee8fbcc25f2b8aa54f89d083",
+      "runner_revision": "d82c184a768bebf4de219ffadf93ed620e68e9e0",
       "independent_update_allowed": true
     },
     "mindie-agent-agy": {
@@ -212,11 +224,11 @@
       "role": "harness_plugin",
       "repository": "mindie-agent/mindie-agent-agy",
       "package": "mindie-agent-agy",
-      "version": "0.1.8",
-      "tag": "v0.1.8",
-      "commit": "ed3d756e5460b0b57e4d1679c171b3f5f1256230",
-      "revision": "ed3d756e5460b0b57e4d1679c171b3f5f1256230",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.1.22",
+      "tag": "v0.1.22",
+      "commit": "3c4398aebba9f22a2623afe950e3825abf4af02e",
+      "revision": "3c4398aebba9f22a2623afe950e3825abf4af02e",
+      "runner_revision": "239ceada3a1f8721bc9acc97e962ce55653bb062",
       "independent_update_allowed": true
     },
     "mindie-agent-wb": {
@@ -224,11 +236,23 @@
       "role": "harness_plugin",
       "repository": "mindie-agent/mindie-agent-wb",
       "package": "mindie-agent-wb",
-      "version": "0.1.8",
-      "tag": "v0.1.8",
-      "commit": "4bde6b66c9e490ddcb6add0220b2b8ab9a07ad8e",
-      "revision": "4bde6b66c9e490ddcb6add0220b2b8ab9a07ad8e",
-      "runner_revision": "484b80621aaf9293c559786d0ef2174c79a0dbb4",
+      "version": "0.1.20",
+      "tag": "v0.1.20",
+      "commit": "fc7268d616859aba1e98cc23163058b0d230e830",
+      "revision": "fc7268d616859aba1e98cc23163058b0d230e830",
+      "runner_revision": "d82c184a768bebf4de219ffadf93ed620e68e9e0",
+      "independent_update_allowed": true
+    },
+    "mindie-agent-oc": {
+      "name": "mindie-agent-oc",
+      "role": "harness_plugin",
+      "repository": "mindie-agent/mindie-agent-oc",
+      "package": "mindie-agent-oc",
+      "version": "0.1.12",
+      "tag": "v0.1.12",
+      "commit": "eda3beea46913991785dcb792966003112ba1584",
+      "revision": "eda3beea46913991785dcb792966003112ba1584",
+      "runner_revision": "d82c184a768bebf4de219ffadf93ed620e68e9e0",
       "independent_update_allowed": true
     },
     "mindie-bench": {
@@ -236,13 +260,13 @@
       "role": "evaluation_runner",
       "repository": "mindie-agent/mindie-bench",
       "package": "mindie-bench",
-      "version": "0.4.6",
-      "tag": "v0.4.6",
-      "commit": "c7d0c8a4969b3816925c0405931ae17e28ce7a34",
-      "revision": "c7d0c8a4969b3816925c0405931ae17e28ce7a34",
-      "runner_revision": "c7d0c8a4969b3816925c0405931ae17e28ce7a34",
-      "component_gate_runner_revision": "c7d0c8a4969b3816925c0405931ae17e28ce7a34",
-      "independent_update_allowed": true
+      "version": "0.4.24",
+      "tag": "v0.4.24",
+      "commit": "465acee94b7a33b9920fd8f2d3597196976466db",
+      "revision": "465acee94b7a33b9920fd8f2d3597196976466db",
+      "runner_revision": "465acee94b7a33b9920fd8f2d3597196976466db",
+      "independent_update_allowed": true,
+      "component_gate_runner_revision": "465acee94b7a33b9920fd8f2d3597196976466db"
     }
   },
   "patch_releases": [
@@ -439,6 +463,117 @@
       ],
       "plugin_republish_required": false,
       "summary": "Validate real PE GUI launchers before Windows knowledge/diagnostics task registration and recovered starts; preserve venv identity and stop/receipt semantics. Hide experiment-ledger Git subprocesses. Record real interactive Windows service acceptance and exact-source formal component benchmarks."
+    },
+    {
+      "patch_version": "0.1.13",
+      "type": "hotfix",
+      "updated_components": [
+        "harness",
+        "diagnostics",
+        "debugger",
+        "profiler",
+        "sim",
+        "npu-top",
+        "remote-dev",
+        "knowledge",
+        "coordinator",
+        "mindie-agent-codex",
+        "mindie-agent-cc",
+        "mindie-agent-kimi",
+        "mindie-agent-dsh",
+        "mindie-agent-agy",
+        "mindie-agent-wb",
+        "mindie-agent-oc",
+        "mindie-bench"
+      ],
+      "plugin_republish_required": true,
+      "summary": "0.1.13 organization-wide clean-architecture convergence, shared mindie-harness substrate extraction & 7-host channel alignment: publishes mindie-harness 0.1.0 (f05569947dbf0131061d8698bb779d024df0c43b) as the shared cross-host substrate owning windowless process & nested Win32 Job supervision, deterministic mindie-harness-seed.pyz bootstrapping, Active + Rollback .inuse-leased runtime generation GC (P8), concurrent zero-binding deterministic MCP routing (P2.7) vs. session-gated knowledge admission (P2.1), and the single-state ExperimentLedger RSI loop; slims mindie-knowledge 0.13.23 (8fe8455669e88ef6963314332422653841518900) to pure L1-L4 graded knowledge retrieval, redaction, and distillation; aligns remote-dev 0.11.13 (64c5a8d0ca9fe344e7af05f89fc0de6249f2368a), mindie-coordinator 0.7.13 (a3c7336faa0bc14ebdb8f2fd75606c82e96422e9), mindie-profiler 0.5.16 (b702893129724b852c5abcb8971724b8b0a6e870), mindie-sim 0.9.18 (83fb8288aa998e0a6ad345ca7a16269f0181545b), npu-top 0.3.5 (72654fe6047df6ccc67746c242b3ce18bcabc945), mindie-diagnostics 0.5.16 (54ac7c03c78f9e02f379051d1613a4427559e10d), mindie-debugger 0.1.4 (e15c2ed38d8f928db67c5bb1a94269f62207227c), and mindie-bench 0.4.11 (9872e06d4077fb2b5ffe8dee44562eda3a2190ba) to <800-line module budgets, single-entry SQLite WAL + busy_timeout=5000, timeout arithmetic, and Tier 0-3 isolated test suites; promotes OpenCode into the product channel alongside all seven native host plugins (Codex 0.1.35, Claude Code 0.1.27, Kimi 0.1.28, DSH 0.1.23, Antigravity 0.1.18, WorkBuddy 0.1.16, OpenCode 0.1.8); and synchronizes all 9 public graded corpora (506 units) with 8-profile PR checklist and worktree-native hub gates."
+    },
+    {
+      "patch_version": "0.1.14",
+      "type": "hotfix",
+      "updated_components": [
+        "mindie-agent-codex",
+        "mindie-agent-cc",
+        "mindie-agent-kimi",
+        "mindie-agent-dsh",
+        "mindie-agent-agy",
+        "mindie-agent-wb",
+        "mindie-agent-oc"
+      ],
+      "plugin_republish_required": true,
+      "summary": "0.1.14 host-capability trigger alignment & runtime SKILL.md boundary cleanup (P2.8): updates all seven native host plugins—mindie-agent-agy 0.1.19 (dc8fc75ac4aef35a77e562290db3c7284aad9bc9) enables all capabilities by default while the plugin is enabled (knowledge_* MCP tools, knowledge_cli.py, and opt-in Brain transcript Stop capture with <100ms passive cold path), while the six manual-trigger hosts (mindie-agent-codex 0.1.36, mindie-agent-cc 0.1.28, mindie-agent-kimi 0.1.29, mindie-agent-dsh 0.1.24, mindie-agent-wb 0.1.17, mindie-agent-oc 0.1.9) enforce explicit disable-model-invocation frontmatter with manual /mindie-agent activation; moves all install, workspace-setup, and GitHub authentication guides out of runtime skills/ into docs/install/ across all seven plugins and adds permanent R4 static anti-regression checks in zero_binding_gate.py."
+    },
+    {
+      "patch_version": "0.1.15",
+      "type": "hotfix",
+      "updated_components": [
+        "harness",
+        "mindie-agent-codex",
+        "mindie-agent-cc",
+        "mindie-agent-kimi",
+        "mindie-agent-dsh",
+        "mindie-agent-agy",
+        "mindie-agent-wb",
+        "mindie-agent-oc",
+        "mindie-bench"
+      ],
+      "plugin_republish_required": true,
+      "summary": "0.1.15 silent default-on & zero-binding knowledge MCP across mindie-harness and all 7 native host plugins (P2.7 / P2.8): updates harness 0.1.2 (e0871159cb3930d9e51b72cd37493d215cb1b75a), mindie-agent-codex 0.1.37 (42874618a9c16075347fcc7c3374cddf89701b81), mindie-agent-cc 0.1.29 (eac720d1ba8aa4c043a304df61c133b4c5602675), mindie-agent-kimi 0.1.30 (c23f8c85db49220e5a019e939478af3ad2d5ade6), mindie-agent-dsh 0.1.25 (03b81f67fab3febed62659727a2699bfd999fa5f), mindie-agent-agy 0.1.20 (649766a62c9d117334511b212ae70004c43d63e9), mindie-agent-wb 0.1.18 (15939fec6f07e13a74ed4d84edd101de0f871507), mindie-agent-oc 0.1.10 (b6690a22256c03fea610dac240a21660d1d5c35e), and mindie-bench 0.4.12 (fd47db14bf53b94b5edfa07ac6b60e120d1b129c) to launch all deterministic and L1-L4 knowledge capabilities silently by default while enabled—removing all user-facing activation command exposure, disable-model-invocation skill blocks, and pre-call session-binding/nonce gates across main chats and subagents, while keeping Stop transcript capture strictly gated on saved sharing consent and authorized project_roots (<100ms passive cold path) and enforcing R4 static AST/skill guardrails in zero_binding_gate.py."
+    },
+    {
+      "patch_version": "0.1.16",
+      "type": "hotfix",
+      "updated_components": [
+        "harness",
+        "diagnostics",
+        "remote-dev",
+        "knowledge",
+        "mindie-agent-codex",
+        "mindie-agent-cc",
+        "mindie-agent-kimi",
+        "mindie-agent-dsh",
+        "mindie-agent-agy",
+        "mindie-agent-wb",
+        "mindie-agent-oc",
+        "mindie-bench"
+      ],
+      "plugin_republish_required": true,
+      "summary": "0.1.16 host-plugin Great Subtraction (<= 1,200 LOC ceiling), zero-Git prebuilt wheelhouse auto-update, single-command install.py, 3-tier gh-decoupled privacy, 1:1 native remote-dev profiles, remote_auth SSH onboarding & read-only mindie_doctor: updates harness 0.1.4 (14313b8ba58c888b20c9c216ec41d14f5e62f4f7), diagnostics 0.5.17 (7464cbb4381e9dc996871d192eb3f05f61dfdb28), remote-dev 0.11.14 (b33ca60baac81c237dd1bd6e7a8068945820727b), knowledge 0.13.24 (9f48272a3ba87248bfda0e4068692511aac4dfa4), mindie-bench 0.4.14 (1e4876956d34be36e538df65b135027b468e1beb), and all seven slimmed native host plugins (mindie-agent-codex 0.1.38, mindie-agent-cc 0.1.30, mindie-agent-kimi 0.1.31, mindie-agent-dsh 0.1.26, mindie-agent-agy 0.1.21, mindie-agent-wb 0.1.19, mindie-agent-oc 0.1.11)."
+    },
+    {
+      "patch_version": "0.1.17",
+      "type": "hotfix",
+      "updated_components": [
+        "mindie-agent-codex",
+        "mindie-agent-cc",
+        "mindie-agent-kimi",
+        "mindie-agent-dsh"
+      ],
+      "plugin_republish_required": true,
+      "summary": "0.1.17 seamless n-1 -> n native self-upgrade & in-flight live-session handoffs (resolving mindie-agent#378-#383) with <= 1,500 LOC thin-plugin calibration: updates mindie-agent-codex 0.1.39 (2a4af609c0ae5417a2e357016a1f9104a55b356e; harness_update.py, runtime_call.py, and admission_ops.py shims for open v0.1.34-v0.1.37 sessions, thread-safe remote_write_stdin session_id allowance, short %TEMP% staging, removed schannel override, symlink-safe old_rt retention, .whl floor restoration, and confirmed retire_service gate), mindie-agent-cc 0.1.31 (42c966ae5ef4266f82854a2a021f4572ac28ebf5; floor-preserving component_update.py, setup.py --source/--activate with operation.lock + CAS + confirmed retirement, bridge.py/mcp_server.py/release_update.py shims for open v0.1.29 sessions, and immutable staged cc.adapter.json guard), mindie-agent-kimi 0.1.32 (8bdafd72f9a317c436f41de6064c67ba78a58904; transcript.py shim, atomic current.json tuple resolution across generations/<sha> and component-runtimes, and updater check|status shim), and mindie-agent-dsh 0.1.27 (d6cb51c430715173c407c1a094ee91a812cd4a50; --prepare-only floor validation, leaf-symlink-safe mindie-harness-seed.pyz bootstrap, and legacy dsh consent migration)."
+    },
+    {
+      "patch_version": "0.1.18",
+      "type": "hotfix",
+      "updated_components": [
+        "harness",
+        "profiler",
+        "sim",
+        "remote-dev",
+        "knowledge",
+        "coordinator",
+        "mindie-agent-codex",
+        "mindie-agent-cc",
+        "mindie-agent-kimi",
+        "mindie-agent-dsh",
+        "mindie-agent-agy",
+        "mindie-agent-wb",
+        "mindie-agent-oc",
+        "mindie-bench"
+      ],
+      "plugin_republish_required": true,
+      "summary": "0.1.18 unified mindie-harness SSOT consolidation, 7-host wire parity & 3-layer zero-mock release usability gates (resolving harness#7 and systemic post-consolidation drift, plus rolling up profiler 0.5.17 & sim 0.9.19): updates harness 0.1.8 (99962f4138f1402024a6d7b4b2596baaa36a4b00; ManagedMCPAdapter 7-host gateway, 9-domain knowledge_binding with redactor-free capture_mode=disabled read-only startup and automatic public-transcript + Admission lease promotion on authorized Stop, Windows LK_NBLCK stdout-clean mindie-harness-seed.pyz, and pre-cutover selftest --mode candidate|full), profiler 0.5.17 (9eee1bd04d98250c825e65f6084a33a9d40e9c56; SSOT delegation to mindie-sim 0.9.19 & closed-form subgraph efficiency), sim 0.9.19 (68c8b792afb2517b60039cc28b14b1154a1a7f9f; CANN 9.2.1 dual-silicon calibration & observed/subgraph SSOT contracts), knowledge 0.13.25 (9befde292ea0e6c79e9e5f475c266cbcf845d59a; capture_mode=disabled startup, pre-persist graded:related-meta secret scrubbing, and pyvenv.cfg PE GUI guard), remote-dev 0.11.15 (784fc2ca1db172f683889a6d47543c37141b3278; interactive session schema callback and BatchMode timeout child reaping), coordinator 0.7.14 (79df7c373bf35fda2a94907d1f3beb51c6462357; bounded ControlMaster exit timeout), mindie-bench 0.4.24 (465acee94b7a33b9920fd8f2d3597196976466db; universal 7-host wire verifier host-accept across 4 mandatory scenarios, candidate wheelhouse substitution, Windows UTF-8 release metadata decoding, and 21-cell 3-OS product qualification), and all seven native host plugins (mindie-agent-codex 0.1.40 1b6c727f79a7abffc409f40ef61c6cbf68fb1267, mindie-agent-cc 0.1.32 92ca81a0c74838bfa16a855b04907fbb768a9b5e, mindie-agent-kimi 0.1.33 4332b734ae3acc3a71ec1a8c1d824c0852709355, mindie-agent-dsh 0.1.28 0e7b8bc96496d308ee8fbcc25f2b8aa54f89d083, mindie-agent-agy 0.1.22 3c4398aebba9f22a2623afe950e3825abf4af02e, mindie-agent-wb 0.1.20 fc7268d616859aba1e98cc23163058b0d230e830, mindie-agent-oc 0.1.12 eda3beea46913991785dcb792966003112ba1584)."
     }
   ]
 }

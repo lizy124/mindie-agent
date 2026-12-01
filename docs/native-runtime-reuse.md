@@ -18,14 +18,14 @@
 | **Python 依赖与隔离运行环境** | `uv sync --locked --no-editable` + 随仓提交的 `uv.lock` | 产品组件组合契约（`product-contract.json`）、平台/解释器身份校验与数据格式检查 | 替代了手写的 `venv`/`pip` 编排脚本与松散的顶层 `requirements.txt` |
 | **会话生命周期 Hook** | 宿主原生 Hook + 本地 SQLite 持久准入 | 任务身份核验、项目授权范围检查、增量游标推进与幂等去重 | Hook 绝不阻塞等待大模型调用，也不额外引入第二套文件队列（Spool） |
 | **后台服务与操作进程树管理** | Windows Job Object；WSL `systemd` 临时用户服务；macOS 轻量 `owner-pipe` 守护 | 服务配置指纹、单消费者锁、操作结果落盘与临时目录清理顺序 | 移除了各适配器里重复的父进程 PID（PPID）猜测逻辑 |
-| **安装绑定与无感切换** | 单一规范安装绑定（Canonical Binding）+ 共享/排他操作锁 | 在锁外构建新版本环境；趁服务空闲时原子切换绑定；运行环境脱离宿主易失缓存目录 | 移除了多代并存路由、复杂会话租约与全局 `current` 软链接 |
+| **安装绑定、无感切换与存储有界回收** | 单一规范安装绑定（Canonical Binding）+ 跨平台进程租约（POSIX `flock` / Windows `LockFileEx`）+ 同卷 `.trash/` 原子退役 | 在锁外单环境构建候选（同卷 `UV_CACHE_DIR` 硬链接）；趁服务空闲时原子切换绑定；仅保留 `Active + Rollback` 及活跃进程/跨插件借用目录，并静默回收历史遗留包袱 | 移除了多代无限堆积目录、候选二次重复建 `.venv`、跨卷全量拷贝与全局 `current` 软链接 |
 | **业务状态与故障恢复** | 权威 Markdown 分块 + SQLite 回执 + `diagnostics` | 隐私脱敏、Token 用量落盘、已完成/失败/`unknown` 对账 | 绝不把结果未知的付费模型调用或远端 Git 写入当成普通任务自动重试 |
 
 ---
 
 ## 2. 插件更新：复用原生插件市场 + 补齐兼容性筛选
 
-详细更新流程见[版本兼容与无感更新](release-compatibility-and-update.md)。由于宿主自带的 Git 插件市场默认只拉取分支最新提交，无法直接根据“当前安装的宿主 CLI 版本”筛选兼容的插件版本，我们在插件侧补了共享的纯函数筛选器（`harness-compatibility.json`），把下载与安装交给宿主原生管理器；而共享运行时组件的更新则直接从各官方组件仓库发现正式 GitHub Release（取 `max(当前已安装版本, 插件基线版本, 仓库正式 Release 版本)`，核验 Tag SHA、`pyproject.toml`、wheel/sdist/校验和资产存在性与 `benchmark-results.json` 后，从精确 Git SHA 在隔离环境中生成有效 `uv.lock`、通过原生 API 探针并在空闲时切换，不以主仓 `channels/0.1.json` 作为客户端更新选择源）：
+详细更新规则见[版本兼容与无感更新](release-compatibility-and-update.md)。由于宿主自带的 Git 插件市场默认只拉取分支最新提交，无法直接根据“当前安装的宿主 CLI 版本”筛选兼容的插件版本，我们在插件侧补充了共享的纯函数兼容筛选器（`harness-compatibility.json`），将实际下载与安装交回宿主原生管理器。与此同时，共享运行时组件的后台更新直接从各官方组件仓库发现正式 GitHub Release（按 `max(当前已安装版本, 插件基线版本, 仓库正式 Release 版本)` 单调优选）：先核验 Tag SHA、`pyproject.toml`、wheel/sdist/校验和资产存在性与 `benchmark-results.json`，再从精确 Git SHA 在隔离环境中构建锁定 `uv.lock`、执行原生 API 冒烟探针并在空闲时原子切换，不将主仓 `channels/0.1.json` 作为客户端实时更新的唯一选择源：
 
 ### 2.1 OpenAI Codex CLI 适配要点
 - **宿主机制特点**：Codex 启动时会刷新配置的 Git 插件市场，但它的缓存管理器（`store.rs`）在更新时会清理旧版本缓存目录，甚至原地替换同版本目录。
@@ -43,7 +43,7 @@
 
 ```text
 宿主触发 Stop Hook
-  -> 1. 核对当前会话手动启用租约（knowledge_lease）、任务身份与项目授权范围（未启用会话直接短路返回）
+  -> 1. 先核对持久化贡献授权开关（enabled == true）与项目授权范围（project_roots），未开启或超出范围时 < 100ms 零 SQLite 动作直接短路返回；命中范围时核验可信任务身份并按需建立会话租约
   -> 2. 向本地 SQLite 写入持久化准入记录
   -> 3. 立即向宿主返回中性完成响应（全程毫秒级，不调大模型）
   -> 4. 后台独立 Worker 异步读取队列

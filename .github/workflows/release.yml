@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   publish:
-    uses: mindie-agent/mindie-bench/.github/workflows/publish-product.yml@c7d0c8a4969b3816925c0405931ae17e28ce7a34
+    uses: mindie-agent/mindie-bench/.github/workflows/publish-product.yml@465acee94b7a33b9920fd8f2d3597196976466db
     with:
-      benchmark-ref: c7d0c8a4969b3816925c0405931ae17e28ce7a34
+      benchmark-ref: 465acee94b7a33b9920fd8f2d3597196976466db
       release-kind: patch
